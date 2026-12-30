@@ -9,7 +9,7 @@ using System.Text;
             None,
             Snake,
             Ladder,
-            Gold
+            Gold //part C
         }
     }
 

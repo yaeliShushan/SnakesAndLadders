@@ -12,7 +12,7 @@ namespace SnakesAndLadders.Models
         public int Value { get; }
         private  Snake? Snake;
         private  Ladder? Ladder;
-
+        private bool IsGoldSquare = false; //part C
 
         private int DestinationSquare;
 
@@ -28,9 +28,10 @@ namespace SnakesAndLadders.Models
         {
             if (Snake != null)
                 return SpecialFeatureType.Snake;
-
             if (Ladder != null)
                 return SpecialFeatureType.Ladder;
+            if(IsGoldSquare)
+                return SpecialFeatureType.Gold; //part C
 
             return SpecialFeatureType.None;
         }
@@ -57,7 +58,14 @@ namespace SnakesAndLadders.Models
             Ladder = ladder;
             DestinationSquare = Ladder.End;
         }
-        
+        public void SetGoldSquare() //part C
+        {
+            if (HasSpecialFeature())
+                throw new InvalidOperationException(
+                    "Square already has a special feature.");
+            IsGoldSquare = true;
+        }
+
         public int GetDestinationSquare()
         {
             return DestinationSquare;

@@ -18,7 +18,7 @@ namespace SnakesAndLadders
 
             if (gameMode == 2)
             {
-                int maxPairs = Board.Size * Board.Size / 2;
+                int maxPairs = (Board.Size * Board.Size / 2) - 1;
 
                 playerCount = ReadInt("Enter number of players: ", 2);
 
@@ -107,6 +107,18 @@ namespace SnakesAndLadders
                     case SpecialFeatureType.Snake:
                         Console.WriteLine(
                             $"{result.PlayerName} slid down a snake from square {result.LandingPosition} to square {result.FinalPosition}.");
+                        break;
+                    case SpecialFeatureType.Gold:
+                        if (result.LandingPosition == result.FinalPosition)
+                        {
+                            Console.WriteLine(
+                                $"{result.PlayerName} landed on a gold square and stayed in place.");
+                        }
+                        else
+                        {
+                            Console.WriteLine(
+                                $"{result.PlayerName} landed on a gold square and swapped positions with the leading player, moving from square {result.LandingPosition} to square {result.FinalPosition}.");
+                        }
                         break;
 
                     default:

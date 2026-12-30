@@ -38,6 +38,19 @@ namespace SnakesAndLadders.Models
         {
             return players[currentPlayerIndex].Name;
         }
+        private Player GetLeadingPlayer()
+        {
+            return players
+                .OrderByDescending(player => player.Position)
+                .First();
+        }
+        private void SwapPlayerPositions(Player player)
+        {
+            Player LeadingPlayer = GetLeadingPlayer();
+            int tempPosition = player.Position;
+            player.MoveTo(LeadingPlayer.Position);
+            LeadingPlayer.MoveTo(tempPosition);
+        }
         public bool IsGameOver()
         {
             return GameOver;
@@ -55,10 +68,12 @@ namespace SnakesAndLadders.Models
 
         public TurnResult PlayTurn()
         {
-            if(GameOver)
+            if (GameOver)
             {
-                throw new InvalidOperationException("The game is over. No more turns can be played.");
+                throw new InvalidOperationException(
+                    "The game is over. No more turns can be played.");
             }
+
             string playerName = GetCurrentPlayerName();
             int dice1Result = dice1.Roll();
             int dice2Result = dice2.Roll();
@@ -67,25 +82,35 @@ namespace SnakesAndLadders.Models
             int finalPosition;
             SpecialFeatureType specialFeature = SpecialFeatureType.None;
             bool isWinner = false;
-            if (landingPosition > Board.Size*Board.Size)
+
+            if (landingPosition > Board.Size * Board.Size)
             {
                 finalPosition = Board.Size * Board.Size;
-              
             }
             else
             {
                 finalPosition = board.GetDestinationSquare(landingPosition);
                 specialFeature = board.GetSpecialFeature(landingPosition);
-
             }
-            if (landingPosition == finalPosition) //במקרה שמדובר בריבוע מיוחד אבל אין שינוי במיקום הסופי, כלומר נפלנו על זנב של נחש או על ראש של סולם 
+
+            // part C: ביטול המיוחדות רק עבור קצה בלתי פעיל של נחש או סולם
+            if (landingPosition == finalPosition &&
+                (specialFeature == SpecialFeatureType.Snake ||
+                 specialFeature == SpecialFeatureType.Ladder))
             {
                 specialFeature = SpecialFeatureType.None;
             }
 
             players[currentPlayerIndex].MoveTo(finalPosition);
 
-            if ( finalPosition >= Board.Size*Board.Size) 
+            // part C: החלפת מיקומים לאחר עדכון מיקום השחקן
+            if (specialFeature == SpecialFeatureType.Gold)
+            {
+                SwapPlayerPositions(players[currentPlayerIndex]);
+                finalPosition = players[currentPlayerIndex].Position;
+            }
+
+            if (finalPosition >= Board.Size * Board.Size)
             {
                 isWinner = true;
                 GameOver = true;
@@ -94,9 +119,6 @@ namespace SnakesAndLadders.Models
             {
                 currentPlayerIndex = (currentPlayerIndex + 1) % players.Length;
             }
-
-
-
 
             return new TurnResult(
                 PlayerName: playerName,
@@ -108,7 +130,6 @@ namespace SnakesAndLadders.Models
                 FinalPosition: finalPosition,
                 IsWinner: isWinner
             );
-
         }
         public (string Name, int Position)[] GetPlayersPositions()
         {
@@ -116,5 +137,6 @@ namespace SnakesAndLadders.Models
                 .Select(player => (player.Name, player.Position))
                 .ToArray();
         }
+       
     }
 }

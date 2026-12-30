@@ -88,6 +88,13 @@ namespace SnakesAndLadders.Models
             GameBoard[startRow, startColumn].SetLadder(ladder);
             GameBoard[endRow, endColumn].SetLadder(ladder);
         }
+        private void InitializeGoldSquare(int position) //part C
+        {
+            var (row, column) = GetLocation(position);
+            if (GameBoard[row, column].HasSpecialFeature())
+                throw new InvalidOperationException("The square already has a special feature.");
+            GameBoard[row, column].SetGoldSquare();
+        }   
 
         private void InitializeSnakesAndLadders() //part A
         {
@@ -156,15 +163,16 @@ namespace SnakesAndLadders.Models
         private void InitializeRandomSnakesAndLadders(int snakeCount, int ladderCount)//part B
         {
            
-            if (snakeCount + ladderCount > Size * Size / 2)
+            if (snakeCount + ladderCount > (Size * Size / 2) -1)
                 throw new ArgumentException("Too many snakes and ladders for the board size.");
             if(snakeCount < 0 || ladderCount < 0)
                 throw new ArgumentException("Snake and ladder counts must be non-negative.");
 
-            List<(int First, int Second)> pairs = new List<(int First, int Second)>();
+            var pairs = GenerateRandomPairs(snakeCount + ladderCount + 1);
+            InitializeGoldSquare(pairs[0].First); //part C
+            InitializeGoldSquare(pairs[0].Second); //part C
 
-            pairs = GenerateRandomPairs(snakeCount + ladderCount);
-            int i = 0;
+            int i = 1;
             for (; i < snakeCount; i++)
             {
                 int head = Math.Max(pairs[i].First, pairs[i].Second);
