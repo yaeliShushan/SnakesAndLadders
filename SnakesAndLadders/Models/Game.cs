@@ -15,14 +15,24 @@ namespace SnakesAndLadders.Models
         private Dice dice2;
         private int currentPlayerIndex;
         private bool GameOver;
-        public Game(Player[] players)
+        private Game(Player[] players, Board board)
         {
-            this.board = new Board();
+            this.board = board;
             this.players = players;
             this.dice1 = new Dice();
             this.dice2 = new Dice();
             currentPlayerIndex = 0;
             GameOver = false;
+        }
+
+        public Game(Player[] players)//part A
+            : this(players, new Board())
+        {
+        }
+
+        public Game(Player[] players, int snakeCount, int ladderCount)
+            : this(players, new Board(snakeCount, ladderCount))//part B
+        {
         }
         public string GetCurrentPlayerName()
         {
@@ -57,9 +67,9 @@ namespace SnakesAndLadders.Models
             int finalPosition;
             SpecialFeatureType specialFeature = SpecialFeatureType.None;
             bool isWinner = false;
-            if (landingPosition >= Board.Size*Board.Size)
+            if (landingPosition > Board.Size*Board.Size)
             {
-                finalPosition = 100;
+                finalPosition = Board.Size * Board.Size;
               
             }
             else
@@ -77,10 +87,8 @@ namespace SnakesAndLadders.Models
 
             if ( finalPosition >= Board.Size*Board.Size) 
             {
-                
-                GameOver = true;
                 isWinner = true;
-
+                GameOver = true;
             }
             else
             {

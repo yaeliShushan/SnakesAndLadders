@@ -12,7 +12,18 @@ namespace SnakesAndLadders.Models
 
         public Board()
         {
-            GameBoard = new Square[Size, Size];
+            GameBoard = CreateGameBoard();  
+            InitializeSnakesAndLadders();
+        }
+        public Board(int snakeCount, int ladderCount) //part B
+        {
+            GameBoard = CreateGameBoard();
+            InitializeRandomSnakesAndLadders(snakeCount, ladderCount);
+        }
+
+        private Square[,] CreateGameBoard()//part B
+        {
+            Square[,] board = new Square[Size, Size];
             int value = 1;
             // Row 0 represents the bottom row of the board.
             for (int i = 0; i < Size; i++)
@@ -21,19 +32,19 @@ namespace SnakesAndLadders.Models
                 {
                     for (int j = 0; j < Size; j++)
                     {
-                        GameBoard[i, j] = new Square(i, j, value++);
+                        board[i, j] = new Square(i, j, value++);
                     }
                 }
                 else
                 {
                     for (int j = Size - 1; j >= 0; j--)
                     {
-                        GameBoard[i, j] = new Square(i, j, value++);
+                        board[i, j] = new Square(i, j, value++);
                     }
                 }
 
             }
-            InitializeSnakesAndLadders();
+            return board;
         }
         private (int Row, int Column) GetLocation(int value)
         {
@@ -48,6 +59,7 @@ namespace SnakesAndLadders.Models
 
             return (row, column);
         }
+
         private void InitializeSnake(int head, int tail)
         {
             if (head <= tail)
@@ -77,7 +89,7 @@ namespace SnakesAndLadders.Models
             GameBoard[endRow, endColumn].SetLadder(ladder);
         }
 
-        private void InitializeSnakesAndLadders()
+        private void InitializeSnakesAndLadders() //part A
         {
             InitializeSnake(97, 78);
             InitializeSnake(95, 56);
@@ -110,8 +122,62 @@ namespace SnakesAndLadders.Models
             var (row, column) = GetLocation(position);
             return GameBoard[row, column].GetSpecialFeature();
         }
+        private List<(int First, int Second)> GenerateRandomPairs(int pairCount)//part B
+        {
+            Random random = new Random();
+            List<(int First, int Second)> pairs = new List<(int First, int Second)>();
+            //אתחול רשימת הרשימות עבור הגרלת נחשי וסולמות
+            List<List<int>> values = new List<List<int>>();
+            for (int i = 0; i < Size; i++)
+            {
+                values.Add(new List<int>());
+                for (int j = 0; j < Size; j++)
+                {
+                    values[i].Add(GameBoard[i, j].Value);
+                }
+            }
+            for (int i = 0; i < pairCount; i++)
+            {
+                //מציאת 2 הרשימות הארוכות ביותר כדי להבטיח הלוח יכול להתמלא בצורה המקסימלית
+                values = values
+                            .OrderByDescending(row => row.Count) //מיון לפי אורך הרשימה
+                            .ThenBy(row => random.Next()) // מערבב את הרשימות הארוכות ביותר באופן רנדומלי
+                            .ToList();
+                int randomValue1 = values[0][random.Next(values[0].Count)];//בחירת משבצת אקראית
+                int randomValue2 = values[1][random.Next(values[1].Count)];
+                values[0].Remove(randomValue1); // הסרת הערך שנבחר כדי למנוע חפיפה]
+                values[1].Remove(randomValue2);
+                pairs.Add((randomValue1, randomValue2));
+            }
+            return pairs;
 
+        }
 
+        private void InitializeRandomSnakesAndLadders(int snakeCount, int ladderCount)//part B
+        {
+           
+            if (snakeCount + ladderCount > Size * Size / 2)
+                throw new ArgumentException("Too many snakes and ladders for the board size.");
+            if(snakeCount < 0 || ladderCount < 0)
+                throw new ArgumentException("Snake and ladder counts must be non-negative.");
+
+            List<(int First, int Second)> pairs = new List<(int First, int Second)>();
+
+            pairs = GenerateRandomPairs(snakeCount + ladderCount);
+            int i = 0;
+            for (; i < snakeCount; i++)
+            {
+                int head = Math.Max(pairs[i].First, pairs[i].Second);
+                int tail = Math.Min(pairs[i].First, pairs[i].Second);
+                InitializeSnake(head, tail);  
+            }
+            for (; i < snakeCount + ladderCount; i++)
+            {
+                int start = Math.Min(pairs[i].First, pairs[i].Second);
+                int end = Math.Max(pairs[i].First, pairs[i].Second);
+                InitializeLadder(start, end);
+            }
+        }
 
     }
 }
