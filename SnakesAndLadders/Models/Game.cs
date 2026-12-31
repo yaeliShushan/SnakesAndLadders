@@ -9,10 +9,10 @@ namespace SnakesAndLadders.Models
 {
     internal class Game
     {
-        private Board board;
+        private readonly Board board;
         private Player[] players;
-        private Dice dice1;
-        private Dice dice2;
+        private readonly Dice dice1;
+        private readonly Dice dice2;
         private int currentPlayerIndex;
         private bool GameOver;
         private Game(Player[] players, Board board)
@@ -93,7 +93,7 @@ namespace SnakesAndLadders.Models
                 specialFeature = board.GetSpecialFeature(landingPosition);
             }
 
-            // part C: ביטול המיוחדות רק עבור קצה בלתי פעיל של נחש או סולם
+            // part C: 
             if (landingPosition == finalPosition &&
                 (specialFeature == SpecialFeatureType.Snake ||
                  specialFeature == SpecialFeatureType.Ladder))
@@ -103,7 +103,7 @@ namespace SnakesAndLadders.Models
 
             players[currentPlayerIndex].MoveTo(finalPosition);
 
-            // part C: החלפת מיקומים לאחר עדכון מיקום השחקן
+            // part C: 
             if (specialFeature == SpecialFeatureType.Gold)
             {
                 SwapPlayerPositions(players[currentPlayerIndex]);

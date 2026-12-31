@@ -4,7 +4,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        ConsoleUI ui = new ConsoleUI();
+        ConsoleUI ui = new();
         ui.InitializeGame();
     }
 

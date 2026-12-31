@@ -7,8 +7,7 @@ namespace SnakesAndLadders.Models
 {
     internal class Square
     {
-        //public int Column { get;  }
-        //public int Row { get;  }
+        
         public int Value { get; }
         private  Snake? Snake;
         private  Ladder? Ladder;
@@ -16,10 +15,9 @@ namespace SnakesAndLadders.Models
 
         private int DestinationSquare;
 
-        public Square(int row, int column, int value) 
+        public Square( int value) 
         {
-            //Row = row;
-            //Column = column; 
+             
             Value = value;
             
             DestinationSquare = value;

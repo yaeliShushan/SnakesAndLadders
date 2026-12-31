@@ -32,14 +32,14 @@ namespace SnakesAndLadders.Models
                 {
                     for (int j = 0; j < Size; j++)
                     {
-                        board[i, j] = new Square(i, j, value++);
+                        board[i, j] = new Square( value++);
                     }
                 }
                 else
                 {
                     for (int j = Size - 1; j >= 0; j--)
                     {
-                        board[i, j] = new Square(i, j, value++);
+                        board[i, j] = new Square( value++);
                     }
                 }
 
@@ -129,11 +129,12 @@ namespace SnakesAndLadders.Models
             var (row, column) = GetLocation(position);
             return GameBoard[row, column].GetSpecialFeature();
         }
-        private List<(int First, int Second)> GenerateRandomPairs(int pairCount)//part B
+        private List<(int First, int Second)> GenerateRandomPairs(int pairCount)
         {
             Random random = new Random();
             List<(int First, int Second)> pairs = new List<(int First, int Second)>();
-            //אתחול רשימת הרשימות עבור הגרלת נחשי וסולמות
+
+            // Group available squares by board row.
             List<List<int>> values = new List<List<int>>();
             for (int i = 0; i < Size; i++)
             {
@@ -143,21 +144,28 @@ namespace SnakesAndLadders.Models
                     values[i].Add(GameBoard[i, j].Value);
                 }
             }
+
             for (int i = 0; i < pairCount; i++)
             {
-                //מציאת 2 הרשימות הארוכות ביותר כדי להבטיח הלוח יכול להתמלא בצורה המקסימלית
+                // Prioritize the two largest rows to preserve enough
+                // available squares in distinct rows for future pairs.
                 values = values
-                            .OrderByDescending(row => row.Count) //מיון לפי אורך הרשימה
-                            .ThenBy(row => random.Next()) // מערבב את הרשימות הארוכות ביותר באופן רנדומלי
+                            .OrderByDescending(row => row.Count)
+                            .ThenBy(row => random.Next()) // Randomize ties.
                             .ToList();
-                int randomValue1 = values[0][random.Next(values[0].Count)];//בחירת משבצת אקראית
+
+                // Select one random square from each of the two distinct rows.
+                int randomValue1 = values[0][random.Next(values[0].Count)];
                 int randomValue2 = values[1][random.Next(values[1].Count)];
-                values[0].Remove(randomValue1); // הסרת הערך שנבחר כדי למנוע חפיפה]
+
+                // Remove selected squares to prevent overlapping special features.
+                values[0].Remove(randomValue1);
                 values[1].Remove(randomValue2);
+
                 pairs.Add((randomValue1, randomValue2));
             }
-            return pairs;
 
+            return pairs;
         }
 
         private void InitializeRandomSnakesAndLadders(int snakeCount, int ladderCount)//part B

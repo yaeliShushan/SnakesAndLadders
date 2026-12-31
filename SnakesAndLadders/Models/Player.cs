@@ -4,14 +4,11 @@ using System.Text;
 
 namespace SnakesAndLadders.Models
 {
-    internal class Player
+    internal class Player(string name)
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = name;
         public int Position { get; private set; } = 0;
-        public Player(string name)
-        {
-            Name = name;
-        }
+
         public void MoveTo(int newPosition)
         {
             Position = newPosition;

@@ -8,7 +8,7 @@ namespace SnakesAndLadders.Models
     {
         public int Roll()
         {
-            Random random = new Random();
+            Random random = new();
             return random.Next(1, 7);
         }
     }
